@@ -47,6 +47,7 @@ export const config: WebdriverIO.Config = {
 	reporters: ['obsidian'],
 	// Shared download cache for every product; CI caches the same folder.
 	cacheDir,
-	mochaOpts: { ui: 'bdd', timeout: 120_000 },
+	// scale.e2e.ts creates 10,000 notes; WDIO enforces mochaOpts.timeout externally over Mocha's this.timeout().
+	mochaOpts: { ui: 'bdd', timeout: 600_000 },
 	logLevel: 'warn',
 };
