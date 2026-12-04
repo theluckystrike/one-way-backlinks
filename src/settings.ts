@@ -80,7 +80,7 @@ export class OneWayBacklinksSettingTab extends PluginSettingTab {
 					: 'Free version: the One-way and Paired lists with counts, live updates, a click to open a note and the hover preview. Pro adds a Link back button on each one-way backlink and the hidden folders.',
 			},
 			// The Pro group comes after the settings of the plugin.
-			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'one-way-backlinks', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'one-way-backlinks', surface: 'settings', detail: PRO_UI.proSummary, proFeatures: ['Add a Link back button to every one-way backlink row to append a reciprocal link in one click', 'Hide backlinks from chosen folders and subfolders such as Daily notes or templates', 'Write links through the active editor using your vault link format without losing unsaved edits'] }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
 	}
 
