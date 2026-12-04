@@ -71,4 +71,13 @@ describe('OneWayBacklinksPlugin', () => {
 		expect(save).toHaveBeenCalledWith('hiddenFolders', 'Daily');
 		expect(refresh).toHaveBeenCalledTimes(1);
 	});
+
+	it('repairs array settings, null effectiveHiddenFolders, and safely resets state on onunload', () => {
+		expect(normalizeSettings([] as never)).toEqual(DEFAULT_SETTINGS);
+		expect(effectiveHiddenFolders(null, true)).toEqual([]);
+		const { plugin } = tab();
+		plugin.pro = {} as never;
+		expect(() => plugin.onunload()).not.toThrow();
+		expect(plugin.pro).toBeNull();
+	});
 });

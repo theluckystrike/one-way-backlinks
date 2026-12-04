@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS: OneWayBacklinksSettings = {
 
 /** Fills gaps and drops bad values from saved data, so old or hand-edited data.json never breaks the plugin. */
 export function normalizeSettings(saved: Partial<OneWayBacklinksSettings> | null | undefined): OneWayBacklinksSettings {
-	const s = saved ?? {};
+	const s = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
 	return {
 		defaultList: s.defaultList === 'one-way' || s.defaultList === 'paired' ? s.defaultList : DEFAULT_SETTINGS.defaultList,
 		hiddenFolders: typeof s.hiddenFolders === 'string' ? s.hiddenFolders : DEFAULT_SETTINGS.hiddenFolders,
@@ -36,8 +36,8 @@ export function normalizeSettings(saved: Partial<OneWayBacklinksSettings> | null
 }
 
 /** The hidden folders in effect. Without Pro: none. The stored text stays for the time that Pro comes back. */
-export function effectiveHiddenFolders(settings: OneWayBacklinksSettings, pro: boolean): string[] {
-	return pro ? parseFolders(settings.hiddenFolders) : [];
+export function effectiveHiddenFolders(settings: OneWayBacklinksSettings | null | undefined, pro: boolean): string[] {
+	return pro && settings ? parseFolders(settings.hiddenFolders) : [];
 }
 
 /** First sentences of the Pro notices. */

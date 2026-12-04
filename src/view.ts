@@ -78,11 +78,18 @@ export class OneWayBacklinksView extends ItemView implements HoverParent {
 	}
 
 	async onClose(): Promise<void> {
-		this.scheduleUpdate.cancel();
+		try {
+			this.scheduleUpdate.cancel();
+		} catch {
+			// Ignore debounce cancellation errors during unload.
+		}
 		this.linkedBack.clear();
 		this.contentEl.empty();
 		this.drawnKey = '';
 		this.notePath = null;
+		this.otherFile = null;
+		this.lists = { oneWay: [], paired: [] };
+		this.hoverPopover = null;
 		await Promise.resolve();
 	}
 
@@ -103,7 +110,7 @@ export class OneWayBacklinksView extends ItemView implements HoverParent {
 		this.scheduleUpdate.cancel();
 		const file = this.app.workspace.getActiveFile();
 		// Only a Markdown note gets lists. For an image, a PDF or a canvas, Link back would write into that file.
-		const note = file && file.extension === 'md' ? file : null;
+		const note = file && file.extension?.toLowerCase() === 'md' ? file : null;
 		const path = note?.path ?? null;
 		this.otherFile = file && !note ? file.name : null;
 		const start = performance.now();
@@ -195,12 +202,13 @@ export class OneWayBacklinksView extends ItemView implements HoverParent {
 			proNotice(PRO_LEADS.linkBack);
 			return;
 		}
+		if (typeof currentPath !== 'string' || !currentPath || typeof sourcePath !== 'string' || !sourcePath) return;
 		const key = `${currentPath}\u0000${sourcePath}`;
 		if (this.linkedBack.has(key)) return;
 		const current = this.app.vault.getFileByPath(currentPath);
 		const source = this.app.vault.getFileByPath(sourcePath);
 		// Fail closed: write only into a Markdown note.
-		if (!(current instanceof TFile) || current.extension !== 'md' || !(source instanceof TFile)) return;
+		if (!(current instanceof TFile) || current.extension?.toLowerCase() !== 'md' || !(source instanceof TFile)) return;
 		this.linkedBack.add(key);
 		this.drawnKey = '';
 		this.refreshLists();

@@ -44,13 +44,15 @@ export default class OneWayBacklinksPlugin extends Plugin {
 
 	onunload(): void {
 		// Obsidian closes the views of this type, and each view removes its own events and timers in onClose.
+		this.pro = null;
+		this.settingTab = null;
 		resetPro();
 	}
 
 	/** The open panes of this plugin. */
 	views(): OneWayBacklinksView[] {
-		return this.app.workspace
-			.getLeavesOfType(VIEW_TYPE)
+		const leaves = this.app?.workspace?.getLeavesOfType?.(VIEW_TYPE) ?? [];
+		return leaves
 			.map((l) => l.view)
 			.filter((v): v is OneWayBacklinksView => v instanceof OneWayBacklinksView);
 	}
